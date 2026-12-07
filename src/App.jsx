@@ -1,121 +1,128 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React, { useState } from 'react'
 
-function App() {
-  const [count, setCount] = useState(0)
+const App = () => {
+
+const [amount,setAmount] = useState(1);
+const [fromCurrency, setFromCurrency] = useState('USD')
+const [toCurrency, setToCurrency] = useState('EUR')
+const [result, setResult] = useState('null')
+const [loading, setLoading] = useState('false')
+const [error, setError] = useState('')
+
+
+
+
+const handleSwap = ()  => {
+  setFromCurrency(toCurrency)
+  setToCurrency(fromCurrency)
+  setResult(null)
+}
+
+  const handleConvert = async () => {
+    if(!amount || amount <=0){
+      setError("Please enter a valid amount")
+      return
+    }
+    if (fromCurrency === toCurrency) {
+    setResult(Number(amount).toFixed(2))
+    setError("the currencies are the same")
+    return
+  }
+
+  setLoading(true)
+  setAmount("")
+
+  try {
+    const response = await fetch(
+      `https://frankfurter.app{amount}&from=${fromCurrency}&to${toCurrency}`
+    )
+
+    if(!response.ok){
+      throw new Error("Failed To Fetch Exchange Rate")
+    }
+
+
+    const data = await resolveConfig.json();
+    setResult(data.rates[toCurrency].toFixed(2))
+  } catch (err) {
+    setError("Error fetching conversion rate. Please try again")
+  } finally{
+    setLoading(false)
+  }
+
+
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className='container'>
+      
+      <section className='card'>
+        <h1>Currency Converter</h1>
+
+        <p>Convert your Currency in real time</p>
+
+        <label>Enter Amount</label>
+        <input type="number"  placeholder='Enter Amount' value={amount} onChange={(e) => setAmount(e.target.value)}/>
+
+
+<section className='overall'>
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <label>From </label>
+          <select value={fromCurrency} onChange={(e) => setFromCurrency(e.target.value)}>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="CAD">CAD - Canadian Dollar</option>
+          </select>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+
+
+        <button type="button" className='swap' onClick={handleSwap}>
+          ⇄
         </button>
+
+
+          <div>
+          <label>To </label>
+          <select value={toCurrency} onChange={(e) => setToCurrency(e.target.value)}>
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="CAD">CAD - Canadian Dollar</option>
+          </select>
+        </div>
+</section>
+
+
+<button className='convert-btn' onClick={handleConvert} disabled={loading}>{loading ? "Converting..." : "convert Currency"}</button>
+{error && <p style={{color: "red", marginTop: "10px"}}>{error}</p>}
+
+{result !== null && !error && (
+
+
+<div className='result'>
+  <h2>Conversion Result</h2>
+  <p>
+    <strong>
+      {amount} {fromCurrency} = {result} {toCurrency}
+    </strong>
+  </p>
+</div>
+)
+
+
+
+}
       </section>
 
-      <div className="ticks"></div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+
+      
+
+    </div>
   )
 }
 
